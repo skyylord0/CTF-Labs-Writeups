@@ -2,26 +2,22 @@
 
 
 # Overview 
----
 - **Difficulty**: Medium
 - **Platform**: Windows - Active Directory
 - **Link**: https://www.hacksmarter.org/courses/a8cc9a47-2b72-4c62-8d8a-79fa5e9212fc
 
 
 # Host: WS01
----
 ## Initial Access - WinRM Session Through Credentials Obtained via Targeted Kerberoasting
----
 ### Overview
----
 - Our provided user `shannon` had `GenericWrite` over `lion`, which we abused to perform a targeted kerberoasting attack in order to recover a TGS, which we cracked in order to recover the cleartext password of `lion`. Finally, `lion` was allowed to open a WinRM session on the WS01 host.
 - Resources
+
 ### Remediation
----
 - Audit and remove overly permissive ACLs (such as `GenericWrite`) when they are not strictly required.
-- Enforce a strict password policy in order to reduce weak passwords that can be easily cracked. 
+- Enforce a strict password policy in order to reduce weak passwords that can be easily cracked.
+
 ### Steps to Reproduce
----
 - First of all, we collected bloodhound data since we could directly reach the DC: 
 ```bash
 nxc ldap 10.1.125.55 -u shannon -p 'GoldSeagull123' --bloodhound --collection all --dns-server 10.1.125.55
@@ -75,17 +71,15 @@ whoami
 
 
 ## Privilege Escalation 1 - Available Microsoft Access DB File Allows for Credentials Recovery
----
 ### Overview
----
 - A password-protected Microsoft Access DB file accessible by our current user `lion` could be easily cracked open in order to retrieve the credentials from the `kanon` user.
 - Resources:
 	- https://www.mdbopener.com/
+ 
 ### Remediation
----
 - Use stronger passwords in order to protect files with sensitive information. 
+
 ### Steps to Reproduce
----
 - Using our WinRM session as `lion`, we found a Microsoft Access DB file: 
 ```powershell
 ls C:\Users\lion\Downloads
@@ -152,17 +146,15 @@ whoami
 
 
 ## Privilege Escalation 2 - Modifiable Service Leads to SYSTEM Command Execution
----
 ### Overview
----
 - `kanon` could edit the configuration of a service running as SYSTEM, as well as restart it. Therefore, we could edit the service's `binpath` to arbitrarily execute commands as SYSTEM, allowing us to add `kanon` to the local administrators group and to retrieve credentials of the `erika` user from LSA secrets. 
 - Resources:
 	- https://github.com/itm4n/PrivescCheck
+ 
 ### Remediation
----
 - Services running in a highly privileged execution context should not be modifiable by any user.
+- 
 ### Steps to Reproduce
----
 - First, using our WinRM session as `kanon`, we downloaded a tool that allowed us to identify the privilege escalation path.
 - We downloaded the [PrivescCheck](https://github.com/itm4n/PrivescCheck) tool and set up a python HTTP server: 
 ```bash
@@ -210,15 +202,11 @@ nxc smb 10.1.131.36 -u kanon -p 'ServingHell000' --lsa
 
 
 # Host: FORENSICS01
----
 ## Initial Access - Recovered Credentials Allow for WinRM Session
----
 ### Overview
----
 - The `erika` user had sufficient privileges to connect over WinRM to the FORENSICS01 host, allowing us to gain a shell access on the host.
-- Resources
+
 ### Steps to Reproduce
----
 - First, we confirmed that we had WinRM access over FORENSICS01 host: 
 ```bash
 nxc winrm 10.1.32.235 -u erika -p DetectitiveOHYEAH17
@@ -239,18 +227,16 @@ whoami
 
 
 ## Privilege Escalation - SeDebugPrivilege Allows for LSASS Dumping and Admin NTLM Hash Recovery
----
 ### Overview
----
 - `erika` had `SeDebugPrivilege` enabled, allowing us to dump the LSASS process and to extract the local Administrator NTLM hash from it.
 - Resources:
 	- https://learn.microsoft.com/fr-fr/sysinternals/downloads/procdump
 	- https://github.com/gentilkiwi/mimikatz
+ 
 ### Remediation
----
 - Dangerous privileges such as `SeDebugPrivilege` should be highly monitored and not provided to any user.
+
 ### Steps to Reproduce
----
 - Using our WinRM session as `erika`, we noticed that we had `SeDebugPrivilege` enabled: 
 ```powershell
 whoami /priv
@@ -312,18 +298,14 @@ whoami
 
 
 # Host: DC01
----
 ## Domain Compromise - Accessible Domain Admin kirbi File Allows for Domain Admins Access via Pass-The-Ticket
----
 ### Overview
----
 - Using our WinRM session as `administrator` on FORENSICS01, we found a kirbi file belonging to a domain admin. We used it to perform a Pass-The-Ticket attack and dump NTDS.dit, allowing us to get the NTLM hash of the Domain Admin user `Administrator` and gain a WinRM access on the DC.
-- Resources
+  
 ### Remediation
----
 - Make sure to not leave sensitive artifacts easily accessible.
+
 ### Steps to Reproduce
----
 - First, using our WinRM session on FORENSICS01, we found a kirbi file alongside a note mentioning that it belongs to a domain admin: 
 ```bash
 ls C:\Users\Administrator\Documents\iocs
