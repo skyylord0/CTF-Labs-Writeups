@@ -2,7 +2,6 @@
 
 
 # Overview 
----
 - **Difficulty**: Medium
 - **Platform**: Linux
 - **Link**: https://www.hacksmarter.org/courses/1574ceb8-4d9a-4177-8b4d-7a398e369552
@@ -10,11 +9,9 @@
 	- [Roundcube 1.6.10 Authenticated RCE - PoC](https://github.com/hakaioffsec/CVE-2025-49113-exploit).
 
 ## Resolution Summary 
----
 An exposed FTP server with anonymous login enabled allowed us to retrieve a password protected archive (`app.zip`), which stored a git repository. Upon inspecting git logs, we could recover credentials for the `justin` user. After fuzzing the web application on port 80 for web directories, we found a Roundcube install, to which we could authenticated using our credentials. It was running version 1.6.10, which was vulnerable to Authenticated RCE (CVE-2025-49113), allowing us to gain a foothold on the target. After using our credentials yet again to become `justin` inside our shell, we could access FTP logs, where we discovered the credentials for `gilbert`. After using them to authenticate over SSH, we abused `sudo` over `git diff` pager (`less`) to gain a root shell.  
 
 # Information Gathering 
----
 - To begin with, we performed an Nmap scan in order to reveal available services and their versions. We noticed that a web server on port 80 was available, as well as an FTP server with anonymous login allowed: 
 ```bash
 sudo nmap 10.0.30.84 -p- -sCV
@@ -84,7 +81,6 @@ http://10.0.30.84/roundcube/
 
 
 # Exploitation 
----
 - Roundcube version 1.6.10 is vulnerable to Authenticated RCE (CVE-2025-49113). We used [this PoC](https://github.com/hakaioffsec/CVE-2025-49113-exploit) to exploit the vulnerability.
 - Since we couldn't directly get the output of our executed commands, we decided to inject a time sleep to confirm RCE, which we successfully proved: 
 ```bash
@@ -111,7 +107,6 @@ php CVE-2025-49113.php http://10.0.30.84/roundcube/ justin 'ArepasConQueso2026!'
 
 
 # Privilege Escalation 
----
 - First off, we noticed that `justin` was a user on the target. We could log in as him using the credentials we found earlier  `justin:ArepasConQueso2026!`:
 ```bash
 su justin
@@ -187,11 +182,9 @@ cat /root/root.txt && id && ip a
 
 
 # Trophy 
----
 **Root.txt → `0663bbc5297589a47d30b790c8815e99`**
 
 # Lessons Learned
----
 - Once you gain credentials, prefer establishing shell sessions over SSH whenever possible.
 
 - While we ran `git diff` with sudo, `less` inherited the same elevated execution context, and was exploited to escalate to root. 
