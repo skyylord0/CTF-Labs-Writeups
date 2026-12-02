@@ -2,17 +2,14 @@
 
 
 # Overview 
----
 - **Difficulty**: Easy
 - **Platform**: Windows - Active Directory
 - **Link**: https://www.hacksmarter.org/courses/8da0b008-7692-4c3f-a861-b7a02a536e7b
 
 ## Resolution Summary 
----
 After gaining a domain user's credentials in an SMB share using `guest` access, we discovered a kerberoastable account, which we abused to recover its cleartext password. Using this new access, we gained a WinRM shell session then we found administrator's credentials in the PowerShell commands' history, leading to domain compromise and NTDS.dit dumping.
 
-# Information Gathering 
----
+# Walkthrough 
 - Starting without credentials, we began by enumerating SMB shares using Guest access. We noticed that we had full access to a custom share called `notes`: 
 ```bash
 nxc smb 10.1.250.140 -u 'guest' -p '' --shares
@@ -107,5 +104,4 @@ nxc smb 10.1.250.140 -u administrator -p 'ebz0yxy3txh9BDE*yeh' --ntds
 
 
 # Trophy 
----
 **KRBTGT NT hash → `22ebc290e67668629c8d0812662a9c51`**
