@@ -2,18 +2,15 @@
 
 
 # Overview 
----
 - **Difficulty**: Harder
 - **Community Rating**: Very Hard
 - **Platform**: Windows - Active Directory
 - **Link**: https://portal.offsec.com/machine/nagoya-50426/overview/details
 
 ## Resolution Summary 
----
 After retrieving a list of names from the web application on port 80, we created a list of valid AD users and sprayed a custom password to gain a foothold on the domain. Having access as `andrea.hayes`, we abused `GenericAll` on successively `svc_helpdesk` then `christopher.lewis` to change their passwords. As `christopher.lewis`, we gained a WinRM session and discovered an MSSQL instance running locally. We exposed it with Ligolo-ng and retrieved a TGS and cracked it since it was kerberoastable. Afterwards, we performed a Silver Ticket attack by impersonating an admin user on the MSSQL service. Following that, we enabled OS command execution and gained a shell as `svc_mssql`, which had `SeImpersonatePrivilege` enabled, allowing us to compromise the domain by leveraging SYSTEM-level command execution to create and add a new user to the administrators' group. 
 
-# Information Gathering 
----
+# Walkthrough 
 - To begin with, we performed an Nmap scan with the aim of revealing available services on the target. We noticed a web application running on port 80: 
 ```bash
 sudo nmap 192.168.184.21 -p- -vv
@@ -306,6 +303,5 @@ cat C:\local.txt; cat C:\Users\Administrator\Desktop\proof.txt; whoami; ipconfig
 	- The flags are visible on the screenshot above.
 
 # Lessons Learned
----
 - When authenticating via Kerberos, prefer using FQDN instead of IP address.
 	- Edit your hosts file
