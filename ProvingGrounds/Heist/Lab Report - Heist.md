@@ -2,18 +2,15 @@
 
 
 # Overview 
----
 - **Difficulty**: Hard
 - **Community Rating**: Very Hard
 - **Platform**: Windows  - AD
 - **Link**: https://portal.offsec.com/machine/heist-27692/overview/details
 
 ## Resolution Summary 
----
 A web application on port 80 allows for outbound connection attempts, which we exploited to catch the NTLMv2 hash of the `enox` user using `responder`. Afterwards, we abused `ReadGMSAPassword` over `svc_apache$` computer account to retrieve its NT hash and gain a WinRM session as that user. Next, we noticed that `svc_apache$` had `SeRestorePrivilege` enabled, allowing us to achieve SYSTEM command execution and compromise the domain by creating and adding a new (compromised) user to the administrators' group.
 
-# Information Gathering 
----
+# Walkthrough 
 - First of all, we ran en Nmap scan in order to discover available services on the target. We noticed that a web application was available on port 8080: 
 ```bash
 sudo nmap 192.168.237.165 -p- -vv
@@ -165,7 +162,6 @@ cat C:\Users\enox\Desktop\local.txt; cat C:\Users\Administrator\Desktop\proof.tx
 
 
 # Trophy 
----
 **local.txt → `38732a080fcf766d97590e670a242e89`**  
 
 **proof.txt → `653875dcef9587d0c0bf79a4da31a7bb`**
