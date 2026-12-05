@@ -2,18 +2,15 @@
 
 
 # Overview 
----
 - **Difficulty**: Intermediate
 - **Community Rating**: Hard
 - **Platform**: Windows - Active Directory
 - **Link**: https://portal.offsec.com/machine/hutch-604/overview/details
 
 ## Resolution Summary 
----
 Starting without any foothold credentials, we connected to LDAP with anonymous bind and found a password in the description field of the `fmcsorley` domain user. using these new credentials, we abused `ReadLAPSPassword` over the DC computer to retrieve the DC's local administrator user password, allowing us to perform a DCSync and successfully compromise the domain.
 
-# Information Gathering 
----
+# Walkthrough 
 - Having started without any credentials, we attempted to enumerate domain information with anonymous access. 
 - We could perform an anonymous LDAP bind and retrieved a list of domain users, one of which (`fmcsorley`) had a password in their description: 
 ```bash
@@ -78,8 +75,7 @@ cat C:\Users\Administrator\Desktop\proof.txt; whoami; ipconfig
 
 
 # Trophy 
----
-**Proof.txt → `d77de0e3ef1179cba6769e54a628c63a`**
+**proof.txt → `d77de0e3ef1179cba6769e54a628c63a`**
 
 # Lessons Learned
 ---
