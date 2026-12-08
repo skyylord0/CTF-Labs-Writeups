@@ -2,18 +2,15 @@
 
 
 # Overview 
----
 - **Difficulty**: Intermediate
 - **Community Rating**: Intermediate
 - **Platform**: Linux
 - **Link**: https://portal.offsec.com/machine/mzeeav-150716/overview/details
 
 ## Resolution Summary 
----
 An exposed backup directory on a web application (port 80) allows for source code disclosure, leading to exploitation of a file upload vulnerability - while bypassing filter(s) in place using the source code - resulting in a foothold on the target. Finally, a custom binary with SUID bit set - which was a wrapper for the `find` binary - was abused to gain a root shell.
 
 # Information Gathering 
----
 - To begin with, we performed an Nmap scan in order to reveal available services. We noticed a web application running on port 80: 
 ```bash
 sudo nmap 192.168.116.33 -p- -sCV
@@ -61,7 +58,6 @@ unzip backup.zip
 
 
 # Exploitation 
----
 - Following that, we inspected closely the `upload.php` file in order to uncover any vulnerability in the upload form.
 - Given the source code, we can conclude that:
 	- Uploaded files can be accessed at `/upload/[filename]`
@@ -168,7 +164,6 @@ http://192.168.116.33/upload/php-reverse-shell.php
 
 
 # Privilege Escalation 
----
 - We noticed an unusual/custom SUID binary on the target: 
 ```bash
 find / -perm -4000 -exec ls -ldb {} \; 2>/dev/null
@@ -222,11 +217,9 @@ cat /home/avuser/local.txt && cat /root/proof.txt && whoami && ip a
 - Note: I forgot to take the last screenshot...
 
 # Trophy 
----
 **User.txt → `dd2fd8176ceeb3f7d407546b3aead0e0`  
 
 **Root.txt → `8c002c8e7d77d1bbf4526279c02c2938`**
 
 # Lessons Learned
----
 - When you encounter an unknown binary, you should try and force an error, as the error message may reveal the underlying operations performed / tools used.
