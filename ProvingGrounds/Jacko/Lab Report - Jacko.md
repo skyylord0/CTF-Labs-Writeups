@@ -2,18 +2,15 @@
 
 
 # Overview 
----
 - **Difficulty**: Medium
 - **Community Rating**: Hard
 - **Platform**: Windows
 - **Link**: https://portal.offsec.com/machine/jacko-264/overview/details
 
 ## Resolution Summary 
----
 A vulnerable version of H2 Database HTTP console (`1.4.199`) allows for JNI code execution, leading to a foothold on the target. Afterwards, `SeImpersonatePrivilge` being enabled, it was abused to gain SYSTEM-level command execution, add a new local administrator, disable (UAC) `LocalAccountTokenFilterPolicy` and gain a SYSTEM shell via psexec.
 
 # Information Gathering 
----
 - First of all, we performed an Nmap scan with the aim of discovering online services. We noticed an H2 console running on HTTP port 8082: 
 ```bash
 sudo nmap 192.168.157.66 -p- -sCV
@@ -32,7 +29,7 @@ http://192.168.157.66:8082/login.jsp?jsessionid=f613fbb81d17c292f793c6e5c110fb92
   <img src="./assets/Screenshots/2.png" />
 </p>
 
-
+# Exploitation
 - We noticed that `H2 Database 1.4.199` was running, which is vulnerable to [JNI RCE](https://www.exploit-db.com/exploits/49384).
 ```bash
 http://192.168.157.66:8082/login.do?jsessionid=e04a673fe275dbefc80bdf1276400018
@@ -102,7 +99,7 @@ CALL JNIScriptEngine_eval('new java.util.Scanner(java.lang.Runtime.getRuntime().
   <img src="./assets/Screenshots/8.png" />
 </p>
 
-
+# Privilege Escalation
 - We noticed that our current shell was partially "broken", as we couldn't run commands such as `whoami`. It stemmed from the `PATH` variable not being properly configured: 
 ```cmd
 echo %PATH%
@@ -186,13 +183,11 @@ type C:\Users\tony\Desktop\local.txt && type C:\Users\Administrator\Desktop\proo
 
 
 # Trophy 
----
 **local.txt → `eb6f92c04203e9c759e2569ddbd08895`**  
 
 **proof.txt → `f25e277e663a30038b8790818caa5c71`**
 
 # Lessons Learned
----
 - If usual commands fail, instead of jumping to Restricted Shell Escape, verify that the PATH variable is correctly set up.
 	- You can verify PATH then  add the common binaries' directories with: 
 ```cmd
