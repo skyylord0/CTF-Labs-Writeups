@@ -2,18 +2,15 @@
 
 
 # Overview 
----
 - **Difficulty**: Intermediate
 - **Community Rating**: Hard
 - **Platform**: Windows
 - **Link**: https://portal.offsec.com/machine/medjed-589/overview/details
 
 ## Resolution Summary 
----
 A vulnerable BarracudaDrive install on port 8000 allowed us to register a new admin user, allowing us to gain an authenticated admin access to the platform. Afterwards, we could edit the Lua lsp code of the `About Page`, leading to RCE as SYSTEM.
 
 # Information Gathering 
----
 - First of all, we enumerated open ports on the target using Nmap and noticed that a web application on port 8000 was available: 
 ```bash
 sudo nmap 192.168.144.127 -p- -vv
@@ -42,7 +39,6 @@ http://192.168.144.127:8000/rtl/about.lsp
 
 
 # Exploitation 
----
 - The web application was vulnerable to an RCE vulnerability (CVE-2023-24078).
 - We exploited this vulnerability by editing the `About` page code and replacing it with malicious Lua lsp code.
 
@@ -98,7 +94,6 @@ cat C:\Users\jerren\Desktop\local.txt; cat C:\Users\Administrator\Desktop\proof.
 
 
 # Trophy 
----
 **local.txt → `1acbeb78ebb61d90eb1b864a88e0a25c`**  
 
 **proof.txt → `15f8cd58825b2e67d984db504a86d507`**
