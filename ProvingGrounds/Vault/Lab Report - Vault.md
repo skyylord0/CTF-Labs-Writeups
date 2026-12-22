@@ -2,18 +2,15 @@
 
 
 # Overview 
----
 - **Difficulty**: Hard
 - **Community Rating**: Hard
 - **Platform**: Windows - Active Directory
 - **Link**: https://portal.offsec.com/machine/vault-33015/overview/details
 
 ## Resolution Summary 
----
 Guest access allowed us to identify a writable SMB share, in which we uploaded a malicious LNK file, leading to NTLMv2 hash capture and then credentialed access to to the domain after cracking the hash. Afterwards, the compromised user was a member of the `Server Operators` group, which we abused to gain SYSTEM-level command execution by compromising a service running under SYSTEM's security context. 
 
 # Walkthrough
----
 - Starting without any credentials, we enumerated SMB shares as `guest` and discovered a writable share named `DocumentsShare`:
 ```bash
 nxc smb 192.168.194.172 -u 'guest' -p '' --shares
@@ -131,7 +128,6 @@ cat C:\Users\anirudh\Desktop\local.txt; cat C:\Users\Administrator\Desktop\proof
 
 
 # Trophy 
----
 **local.txt → `88e38eb4202beb8b55ee40c7dd074615`**  
 
 **proof.txt → `2379a6be23a7c217443c6916a3868565`**
