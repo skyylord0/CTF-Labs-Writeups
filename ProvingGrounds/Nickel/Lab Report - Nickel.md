@@ -2,18 +2,15 @@
 
 
 # Overview 
----
 - **Difficulty**: Intermediate
 - **Community Rating**: Hard
 - **Platform**: Windows 
 - **Link**: https://portal.offsec.com/machine/nickel-452/overview/details
 
 ## Resolution Summary 
----
 An exposed internal web server was exploited to retrieve a list of running processes, one of which specified the `ariah` user's credentials. After gaining a foothold via the SSH server, we retrieved a password-protected PDF - which we cracked open -  that hinted us at an internal web server that allowed us to run OS commands. We exposed the local web server using Ligolo-ng, after which we gained SYSTEM-level RCE, since the application was running under `SYSTEM`'s security context.
 
 # Information Gathering 
----
 - First off, we performed an Nmap scan to reveal available services on the target. We noticed two web applications on ports 8089 and 33333: 
 ```bash
 sudo nmap 192.168.234.99 -p- -sCV
@@ -42,7 +39,6 @@ http://169.254.164.29:33333/list-current-deployments?
 
 
 # Exploitation 
----
 - Having noticed a web application on port 33333 being available earlier, we attempted to access the target directory on the publicly available version of the website. A message specified that we couldn't use GET requests for this resource: 
 ```bash
 http://192.168.234.99:33333/list-current-deployments
@@ -94,7 +90,6 @@ whoami
 
 
 # Privilege Escalation 
----
 - We discovered a directory hosting files from the FTP server, one of which was a PDF file: 
 ```powershell
 cd C:\ftp
@@ -197,7 +192,6 @@ cat C:\Users\ariah\Desktop\local.txt; cat C:\Users\Administrator\Desktop\proof.t
 ```
 
 # Trophy 
----
 **local.txt → `a8f1c4354f8f5b0449cbd3684207af48`**  
 
 **proof.txt → `deaa3bfe22f223783abc2576adde2923`**
