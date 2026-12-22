@@ -2,18 +2,15 @@
 
 
 # Overview 
----
 - **Difficulty**: Intermediate
 - **Community Rating**: Intermediate
 - **Platform**: Linux
 - **Link**: https://portal.offsec.com/machine/sorcerer-472/overview/details
 
 ## Resolution Summary 
----
 Exposed zip backup files on a web application on port 7742 allowed for SSH keys recovery for the `max` user. Next, a foothold was obtained by overwritting the `authorized_keys` file under `max`'s SSH directory to remove the forced script execution upon connection, which prevented us from gaining a shell at first. Finally, we abused the `start-stop-daemon` binary, which had its SUID bit set, leading to a root shell.  
 
 # Information Gathering 
----
 - To begin with, we performed an Nmap scan in order to discover available services on the target. We noticed that several web applications were available (on port 80, 7742 and 8080): 
 ```bash
 sudo nmap 192.168.169.100 -p- -vv -sCV
@@ -51,7 +48,6 @@ unzip max.zip
 
 
 # Exploitation
----
 - When attempting to connect over SSH, we encountered an error that specifies the usage of `scp`:
 ```bash
 ssh max@192.168.169.100 -i .ssh/id_rsa
@@ -119,7 +115,6 @@ stty raw -echo; fg
 ```
 
 # Privilege Escalation
----
 - When inspecting binaries with SUID bit set, we noticed that `start-stop-daemon` was one of them:
 ```bash
 find / -perm -4000 -exec ls -ldb {} \; 2>/dev/null
@@ -150,12 +145,11 @@ cat /home/dennis/local.txt && cat /root/proof.txt && id && ip a
 
 # Trophy 
 ---
-**local.txt → `b739ae26354f2e4aa81cd44bf80beccd`  
+**local.txt → `b739ae26354f2e4aa81cd44bf80beccd`**  
 
 **proof.txt → `f98772033a9a4beded31e087e7a11270`**
 
 # Lessons Learned
----
 - Upon logging in using SSH private key, scripts may be automatically run.
 	- Such script are specified in the `command` field inside the `authorized_keys` file.
 
