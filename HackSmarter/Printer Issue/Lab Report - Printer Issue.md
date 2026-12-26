@@ -2,17 +2,14 @@
 
 
 # Overview 
----
 - **Difficulty**: Easy
 - **Platform**: Windows
 - **Link**: https://www.hacksmarter.org/courses/37f6853d-3118-4b69-a563-80ffe81d3d1c
 
 ## Resolution Summary 
----
 A custom web application on port 5000 allowed us to make outbound SMB authentication requests, allowing us to capture and crack an NTLMv2 hash of the `printer_support` user. Next, we accessed the osTicket (port 80) agent panel using the previously recovered credentials, leading us to discover new credentials for the `ivan.morales` user. After gaining a WinRM session as `ivan.morales`, we discovered a custom binary that was fetching administrator's credentials from a readable file, allowing us to gain administrators access over WinRM and collect the flag. 
 
 # Information Gathering 
----
 - First of all, we performed an Nmap scan in order to reveal available services. We discovered web applications running on port 80 and 5000: 
 ```bash
 sudo nmap 10.1.5.246 -p- -vv
@@ -32,7 +29,6 @@ http://10.1.5.246:5000/login
 
 
 # Exploitation
----
 - Using the credentials `admin:admin`, we gained an authenticated access to application:
 ```bash
 http://10.1.5.246:5000/dashboard
@@ -134,7 +130,6 @@ whoami
 
 
 # Privilege Escalation
----
 - Under `ivan.morales` Documents' directory, we noticed an executable, which we copied over to our attacking machine using our previous SMB server: 
 ```powershell
 ls C:\Users\ivan.morales\Documents
@@ -183,5 +178,4 @@ cat C:\Users\Administrator\Desktop\root.txt;whoami;ipconfig
 
 
 # Trophy 
----
 **Root.txt → `954187f1ac3f6daebcfac28dc76cd291`**
